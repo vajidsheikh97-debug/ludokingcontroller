@@ -1,4 +1,4 @@
-name: Build Ludo APK
+name: Build Main Ludo Game
 
 on:
   workflow_dispatch:
@@ -17,19 +17,20 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract project
+      - name: Extract game
         run: |
-          unzip -o ControllerForLudoKing.zip -d project
-          find project -name gradlew
+          mkdir gamefiles
+          unzip -o ControllerForLudoKing.zip -d gamefiles
+          find gamefiles -name gradlew
 
-      - name: Build APK
+      - name: Build main game
         run: |
-          cd project/ControllerForLudoKing
+          cd "gamefiles/game/bd ludoking"
           chmod +x gradlew
           ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Ludo-Controller-APK
-          path: project/ControllerForLudoKing/app/build/outputs/apk/debug/*.apk
+          name: Main-Ludo-APK
+          path: "gamefiles/game/bd ludoking/app/build/outputs/apk/debug/*.apk"
