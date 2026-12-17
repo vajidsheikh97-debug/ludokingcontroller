@@ -1,36 +1,38 @@
-name: Build Main Ludo Game
+
+name: Inspect Ludo ZIP
 
 on:
   workflow_dispatch:
 
 jobs:
-  build:
+  inspect:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Extract game
+      - name: Find ZIP file
         run: |
-          mkdir gamefiles
-          unzip -o ControllerForLudoKing.zip -d gamefiles
-          find gamefiles -name gradlew
+          find . -type f -iname "*.zip"
 
-      - name: Build main game
+      - name: Extract ZIP
         run: |
-          cd "gamefiles/game/bd ludoking"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          mkdir -p extracted
+          ZIP_FILE=$(find . -type f -iname "ControllerForLudoKing.zip" | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ZIP file not found"
+            exit 1
+          fi
+          unzip -o "$ZIP_FILE" -d extracted
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Main-Ludo-APK
-          path: "gamefiles/game/bd ludoking/app/build/outputs/apk/debug/*.apk"
+      - name: Inspect folders and Gradle files
+        run: |
+          echo "EXTRACTED FOLDER STRUCTURE"
+          find extracted -maxdepth 7 -type d
+          echo "GRADLE WRAPPERS"
+          find extracted -type f -name "gradlew"
+          echo "ANDROID MANIFESTS"
+          find extracted -type f -name "AndroidManifest.xml"
+          echo "BUILD FILES"
+          find extracted -type f \( -name "build.gradle" -o -name "build.gradle.kts" \)
